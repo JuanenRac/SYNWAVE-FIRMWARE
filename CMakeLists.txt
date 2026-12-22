@@ -18,3 +18,7 @@ enable_testing()
 add_executable(test_protection_state tests/test_protection_state.cpp)
 target_include_directories(test_protection_state PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/core")
 add_test(NAME test_protection_state COMMAND test_protection_state)
+
+add_executable(test_protection_limits tests/test_protection_limits.cpp)
+target_include_directories(test_protection_limits PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/core")
+add_test(NAME test_protection_limits COMMAND test_protection_limits)
