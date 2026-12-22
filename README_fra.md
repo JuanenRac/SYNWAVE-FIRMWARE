@@ -58,7 +58,7 @@ SYNWAVE est un projet d'émetteur-excitateur numérique FM (87-108 MHz) et DAB (
   <img src="images/architecture.svg" alt="Architecture" width="100%">
 </p>
 
-Le microcontrôleur n'est pas encore choisi. La protection physique ne doit pas dépendre de lui.
+Chaque microcontrôleur est choisi selon les exigences de son emplacement. Les contrôleurs communiquent avec le module de calcul par CAN. La protection physique ne doit pas dépendre d'eux.
 
 ## 🔧 Ce qui existe aujourd'hui
 

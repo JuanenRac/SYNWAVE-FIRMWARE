@@ -58,7 +58,7 @@ SYNWAVE is a digital FM (87-108 MHz) and DAB (174-230 MHz) transmitter and excit
   <img src="images/architecture.svg" alt="Architecture" width="100%">
 </p>
 
-The microcontroller is not chosen yet. Physical protection must not depend on it.
+Each microcontroller is chosen by the requirements of its place. The controllers talk to the compute module over CAN. Physical protection must not depend on them.
 
 ## 🔧 What is here today
 

@@ -58,7 +58,7 @@ SYNWAVE ist ein Projekt für einen digitalen FM- (87-108 MHz) und DAB-Sender und
   <img src="images/architecture.svg" alt="Architektur" width="100%">
 </p>
 
-Der Mikrocontroller ist noch nicht gewählt. Der physische Schutz darf nicht von ihm abhängen.
+Jeder Mikrocontroller wird nach den Anforderungen seines Einbauorts gewählt. Die Controller sprechen über CAN mit dem Rechenmodul. Der physische Schutz darf nicht von ihnen abhängen.
 
 ## 🔧 Was heute vorhanden ist
 

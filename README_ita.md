@@ -58,7 +58,7 @@ SYNWAVE è un progetto di trasmettitore ed eccitatore digitale FM (87-108 MHz) e
   <img src="images/architecture.svg" alt="Architettura" width="100%">
 </p>
 
-Il microcontrollore non è ancora scelto. La protezione fisica non deve dipendere da esso.
+Ogni microcontrollore è scelto in base ai requisiti della sua posizione. I controllori parlano con il modulo di calcolo tramite CAN. La protezione fisica non deve dipendere da essi.
 
 ## 🔧 Cosa c'è oggi
 
