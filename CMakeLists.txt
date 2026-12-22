@@ -22,3 +22,18 @@ add_test(NAME test_protection_state COMMAND test_protection_state)
 add_executable(test_protection_limits tests/test_protection_limits.cpp)
 target_include_directories(test_protection_limits PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/core")
 add_test(NAME test_protection_limits COMMAND test_protection_limits)
+
+add_executable(test_basics tests/test_basics.cpp)
+target_include_directories(test_basics PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/core")
+add_test(NAME basics COMMAND test_basics)
+
+# The simulated module controller: the same core the chip will carry, run on a PC.
+add_executable(module_simulator tools/module_simulator.cpp)
+target_include_directories(module_simulator PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/core")
+target_compile_definitions(module_simulator PRIVATE SYNWAVE_VERSION="${PROJECT_VERSION}")
+add_test(NAME module_simulator COMMAND module_simulator)
+
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME sign_firmware COMMAND "${Python3_EXECUTABLE}" -m unittest discover -s "${CMAKE_CURRENT_SOURCE_DIR}/tests" -p "test_*.py")
+endif()
