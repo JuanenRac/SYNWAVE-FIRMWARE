@@ -58,7 +58,7 @@ O SYNWAVE é um projeto de emissor e excitador digital FM (87-108 MHz) e DAB (17
   <img src="images/architecture.svg" alt="Arquitetura" width="100%">
 </p>
 
-O microcontrolador ainda não está escolhido. A proteção física não pode depender dele.
+Cada microcontrolador é escolhido pelos requisitos do seu lugar. Os controladores comunicam com o módulo de computação por CAN. A proteção física não pode depender deles.
 
 ## 🔧 O que existe hoje
 

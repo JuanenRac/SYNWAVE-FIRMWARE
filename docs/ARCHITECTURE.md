@@ -2,9 +2,9 @@
 
 The firmware of the controllers inside the modules: amplifier pallets, supplies and auxiliary supervisor.
 
-The microcontroller is not chosen yet. Physical protection must not depend on it.
+Each microcontroller is chosen by the requirements of its place. The controllers talk to the compute module over CAN. Physical protection must not depend on them.
 
-Flow: Module sensors (simulated) -> SYNWAVE-FIRMWARE (freshness and protection) -> Compute module (bus to be decided).
+Flow: Module sensors (simulated) -> SYNWAVE-FIRMWARE (freshness and protection) -> Compute module (CAN bus).
 
 ## Today
 
