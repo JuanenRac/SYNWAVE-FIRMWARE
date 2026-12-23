@@ -2,7 +2,7 @@
 
 The firmware of the controllers inside the modules: amplifier pallets, supplies and auxiliary supervisor.
 
-Each microcontroller is chosen by the requirements of its place. The controllers talk to the compute module over CAN. Physical protection must not depend on them.
+Each microcontroller is chosen by the requirements of its place. The first board the controller basics are built for is the Waveshare ESP32-P4-ETH, on Ethernet; the design has the controllers talk to the compute module over CAN, and no bus or module pin is wired yet. Physical protection must not depend on them.
 
 Flow: Module sensors (simulated) -> SYNWAVE-FIRMWARE (freshness and protection) -> Compute module (CAN bus).
 

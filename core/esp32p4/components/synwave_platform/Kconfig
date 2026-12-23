@@ -1,0 +1,10 @@
+menu "SYNWAVE module controller"
+
+    config SYNWAVE_UPDATE_CHECK_HOURS
+        int "Hours between two looks for a newer release on GitHub"
+        range 1 168
+        default 6
+        help
+            Used only when the setting update_github is on.
+
+endmenu

@@ -6,6 +6,9 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- Basics of the module controllers in `core/`: settings kept in two checked copies, identity and status as JSON, signed updates (Ed25519) by direct package or from GitHub releases, both off by default and only when the RF is declared safe, and rollback of an image that is not confirmed. Signing tool (`tools/sign_firmware.mjs`) and a simulated controller (`tools/module_simulator.cpp`). Tried only on a PC; `docs/NODE_BASICS.md`.
+- Build workflow that packs the ESP32-P4 images unsigned, one per chip revision family (not run on a board).
+- Waveshare ESP32-P4-ETH (`core/esp32p4/`): settings kept in NVS and changed on the serial port, the two OTA slots, Ethernet through its IP101 PHY with DHCP or a fixed address, and the two ways of updating (both off by default). The image drives no RF output or gate. Steps to write the board in `docs/FLASHING.md`. Not tried on the board.
 - Deterministic tests of the limits and failure paths of the protection state: freshness at the exact limit, limit zero and the largest 32-bit values, a fault that wins over stale data, a fault that stays after the cause is gone, a clear refused without fresh data or while the cause is present, repeated clears and a new fault after a clear. Nothing verified on hardware.
 
 ### Changed
