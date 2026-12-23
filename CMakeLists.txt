@@ -27,6 +27,10 @@ add_executable(test_basics tests/test_basics.cpp)
 target_include_directories(test_basics PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/core")
 add_test(NAME basics COMMAND test_basics)
 
+add_executable(test_node_cuts tests/test_node_cuts.cpp)
+target_include_directories(test_node_cuts PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/core")
+add_test(NAME node_cuts COMMAND test_node_cuts)
+
 # The simulated module controller: the same core the chip will carry, run on a PC.
 add_executable(module_simulator tools/module_simulator.cpp)
 target_include_directories(module_simulator PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/core")
