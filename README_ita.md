@@ -58,18 +58,18 @@ SYNWAVE è un progetto di trasmettitore ed eccitatore digitale FM (87-108 MHz) e
   <img src="images/architecture.svg" alt="Architettura" width="100%">
 </p>
 
-Ogni microcontrollore è scelto in base ai requisiti della sua posizione. I controllori parlano con il modulo di calcolo tramite CAN. La protezione fisica non deve dipendere da essi.
+Ogni microcontrollore è scelto in base ai requisiti della sua posizione. La prima scheda per cui si compila la base dei controllori è la Waveshare ESP32-P4-ETH, su Ethernet; il progetto prevede che i controllori parlino con il modulo di calcolo tramite CAN, e nessun pin di bus o di modulo è ancora cablato. La protezione fisica non deve dipendere da essi.
 
 ## 🔧 Cosa c'è oggi
 
-Un nucleo C++ testato sul computer con uno stato di protezione che memorizza i guasti e considera sconosciuta la telemetria vecchia.
+Un nucleo C++ testato sul computer con uno stato di protezione che memorizza i guasti e considera sconosciuta la telemetria vecchia. Ha inoltre la base dei controllori di modulo: impostazioni in due copie verificate, identità e stato, e aggiornamenti firmati disattivati per impostazione predefinita, compilata per la Waveshare ESP32-P4-ETH e mai eseguita su una scheda.
 
 ## 📊 Stato del progetto
 
 | Voce | Stato |
 |---|---|
 | Scheletro, test e CI | 🟡 |
-| Funzioni | 💡 |
+| Funzioni | 🟡 |
 | Validazione su hardware reale | 🔴 |
 
 🟡 avviato, 💡 previsto, 🔴 non fatto.

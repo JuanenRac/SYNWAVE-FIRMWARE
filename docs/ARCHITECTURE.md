@@ -8,6 +8,6 @@ Flow: Module sensors (simulated) -> SYNWAVE-FIRMWARE (freshness and protection) 
 
 ## Today
 
-A host-tested C++ core with a protection state that latches faults and treats old telemetry as unknown.
+A host-tested C++ core with a protection state that latches faults and treats old telemetry as unknown. It also has the basics of the module controllers: settings kept in two checked copies, identity and status, and signed updates that are off by default, built for the Waveshare ESP32-P4-ETH and not run on a board.
 
 ![Architecture](../images/architecture.svg)

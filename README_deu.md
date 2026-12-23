@@ -58,18 +58,18 @@ SYNWAVE ist ein Projekt für einen digitalen FM- (87-108 MHz) und DAB-Sender und
   <img src="images/architecture.svg" alt="Architektur" width="100%">
 </p>
 
-Jeder Mikrocontroller wird nach den Anforderungen seines Einbauorts gewählt. Die Controller sprechen über CAN mit dem Rechenmodul. Der physische Schutz darf nicht von ihnen abhängen.
+Jeder Mikrocontroller wird nach den Anforderungen seines Einbauorts gewählt. Das erste Board, für das die Controller-Grundlagen gebaut werden, ist das Waveshare ESP32-P4-ETH über Ethernet; laut Entwurf sprechen die Controller über CAN mit dem Rechenmodul, und noch ist kein Bus- oder Modulpin verdrahtet. Der physische Schutz darf nicht von ihnen abhängen.
 
 ## 🔧 Was heute vorhanden ist
 
-Ein auf dem Rechner getesteter C++-Kern mit einem Schutzzustand, der Fehler festhält und alte Telemetrie als unbekannt wertet.
+Ein auf dem Rechner getesteter C++-Kern mit einem Schutzzustand, der Fehler festhält und alte Telemetrie als unbekannt wertet. Dazu kommen die Grundlagen der Modul-Controller: Einstellungen in zwei geprüften Kopien, Identität und Status sowie signierte, standardmäßig abgeschaltete Updates, gebaut für das Waveshare ESP32-P4-ETH und nicht auf einem Board ausgeführt.
 
 ## 📊 Projektstatus
 
 | Punkt | Stand |
 |---|---|
 | Grundgerüst, Tests und CI | 🟡 |
-| Funktionen | 💡 |
+| Funktionen | 🟡 |
 | Prüfung auf echter Hardware | 🔴 |
 
 🟡 begonnen, 💡 geplant, 🔴 nicht erfolgt.

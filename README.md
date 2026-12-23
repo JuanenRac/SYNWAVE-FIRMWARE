@@ -58,18 +58,18 @@ SYNWAVE is a digital FM (87-108 MHz) and DAB (174-230 MHz) transmitter and excit
   <img src="images/architecture.svg" alt="Architecture" width="100%">
 </p>
 
-Each microcontroller is chosen by the requirements of its place. The controllers talk to the compute module over CAN. Physical protection must not depend on them.
+Each microcontroller is chosen by the requirements of its place. The first board the controller basics are built for is the Waveshare ESP32-P4-ETH, on Ethernet; the design has the controllers talk to the compute module over CAN, and no bus or module pin is wired yet. Physical protection must not depend on them.
 
 ## 🔧 What is here today
 
-A host-tested C++ core with a protection state that latches faults and treats old telemetry as unknown.
+A host-tested C++ core with a protection state that latches faults and treats old telemetry as unknown. It also has the basics of the module controllers: settings kept in two checked copies, identity and status, and signed updates that are off by default, built for the Waveshare ESP32-P4-ETH and not run on a board.
 
 ## 📊 Project status
 
 | Item | State |
 |---|---|
 | Skeleton, tests and CI | 🟡 |
-| Features | 💡 |
+| Features | 🟡 |
 | Validation on real hardware | 🔴 |
 
 🟡 started, 💡 planned, 🔴 not done.

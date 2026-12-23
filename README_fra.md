@@ -58,18 +58,18 @@ SYNWAVE est un projet d'émetteur-excitateur numérique FM (87-108 MHz) et DAB (
   <img src="images/architecture.svg" alt="Architecture" width="100%">
 </p>
 
-Chaque microcontrôleur est choisi selon les exigences de son emplacement. Les contrôleurs communiquent avec le module de calcul par CAN. La protection physique ne doit pas dépendre d'eux.
+Chaque microcontrôleur est choisi selon les exigences de son emplacement. La première carte pour laquelle la base des contrôleurs est compilée est la Waveshare ESP32-P4-ETH, en Ethernet ; la conception prévoit que les contrôleurs communiquent avec le module de calcul par CAN, et aucune broche de bus ou de module n'est encore câblée. La protection physique ne doit pas dépendre d'eux.
 
 ## 🔧 Ce qui existe aujourd'hui
 
-Un cœur C++ testé sur ordinateur avec un état de protection qui mémorise les défauts et considère la télémétrie ancienne comme inconnue.
+Un cœur C++ testé sur ordinateur avec un état de protection qui mémorise les défauts et considère la télémétrie ancienne comme inconnue. Il comporte aussi la base des contrôleurs de module : réglages gardés en deux copies vérifiées, identité et état, et mises à jour signées désactivées par défaut, compilée pour la Waveshare ESP32-P4-ETH et jamais exécutée sur une carte.
 
 ## 📊 État du projet
 
 | Élément | État |
 |---|---|
 | Ossature, tests et CI | 🟡 |
-| Fonctions | 💡 |
+| Fonctions | 🟡 |
 | Validation sur matériel réel | 🔴 |
 
 🟡 commencé, 💡 prévu, 🔴 non fait.
