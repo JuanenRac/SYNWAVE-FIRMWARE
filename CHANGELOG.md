@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.0.1] - Test coverage and documentation
+
+- Repository skeleton: Host-tested protection state that latches faults and treats old telemetry as unknown.
+
 ### Added
 
 - Tests of the node core across cuts: a power cut at every byte of a settings save, changed bytes in a stored copy and in a signature file from fixed seeds, downloads that stop, and the exact limits of settings, console commands and versions. Host only.
@@ -19,7 +23,3 @@ All notable changes to this project are documented here.
 - The name and e-mail of the author are now in the file headers and in an author section of the README in the eight languages.
 - README (eight languages): SYNWAVE-UPDATER added to the related repositories.
 - The workflows use the newer pinned versions of the actions they call.
-
-## [0.0.1]
-
-- Repository skeleton: Host-tested protection state that latches faults and treats old telemetry as unknown.
