@@ -68,7 +68,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD":/project -w /project espressif/idf:v5.5.5 bash -c '
             set -e
-            cd firmware && idf.py -B build-p4eth -D SDKCONFIG=build-p4eth/sdkconfig build
+            cd core/esp32p4 && idf.py -B build-p4eth -D SDKCONFIG=build-p4eth/sdkconfig build
             idf.py -B build-p4eth -D SDKCONFIG=build-p4eth/sdkconfig merge-bin -o complete.bin
             idf.py -B build-p4ethv1 -D SDKCONFIG=build-p4ethv1/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.rev1" build
             idf.py -B build-p4ethv1 -D SDKCONFIG=build-p4ethv1/sdkconfig merge-bin -o complete.bin'
@@ -78,10 +78,10 @@ jobs:
           set -euo pipefail
           mkdir -p out
           for board in p4eth p4ethv1; do
-            image="firmware/build-$board/synwave_firmware.bin"
+            image="core/esp32p4/build-$board/synwave_firmware.bin"
             grep -aqF "$VERSION" "$image" || { echo "::error::the image of $board does not carry the version $VERSION"; exit 1; }
             cp "$image" "out/synwave-firmware-$VERSION-$board-app.bin"
-            cp "firmware/build-$board/complete.bin" "out/synwave-firmware-$VERSION-$board-complete.bin"
+            cp "core/esp32p4/build-$board/complete.bin" "out/synwave-firmware-$VERSION-$board-complete.bin"
           done
           ls -l out
 

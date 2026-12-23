@@ -1,6 +1,6 @@
 # What every module controller will have
 
-The basics of the controller firmware: settings that are kept, identity and status, signed updates and rollback. They are portable C++17 in `core/`, tried on a PC with a simulated controller (`core/sim_platform.hpp`, `tests/test_basics.cpp`, `tools/module_simulator.cpp`). The chip side (`firmware/`) is for the Waveshare ESP32-P4-ETH; it is compiled by the build workflow and has not run on a board. How to write it to the board: `docs/FLASHING.md`.
+The basics of the controller firmware: settings that are kept, identity and status, signed updates and rollback. They are portable C++17 in `core/`, tried on a PC with a simulated controller (`core/sim_platform.hpp`, `tests/test_basics.cpp`, `tools/module_simulator.cpp`). The chip side (`core/esp32p4/`) is for the Waveshare ESP32-P4-ETH; it is compiled by the build workflow and has not run on a board. How to write it to the board: `docs/FLASHING.md`.
 
 ## Settings
 
