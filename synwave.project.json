@@ -8,7 +8,7 @@
   "technologies": [
     "C++17",
     "CMake",
-    "CAN",
+    "ESP-IDF",
     "Simulation"
   ],
   "deployment_target": "Module microcontrollers",
@@ -19,5 +19,5 @@
   "parent": "SYNWAVE-CORE",
   "native_version": "0.0.1",
   "build": "cmake -S . -B build && cmake --build build && ctest --test-dir build",
-  "notes": "Repository skeleton. Host-tested protection state that latches faults and treats old telemetry as unknown. Nothing has run on SYNWAVE hardware."
+  "notes": "Host-tested protection state that latches faults and treats old telemetry as unknown, settings, identity and signed updates (off by default), built for ESP32-P4-ETH and not run on a board. Nothing has run on SYNWAVE hardware."
 }
