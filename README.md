@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Stack | C++17 |
 | Target | Module microcontrollers |
 | License | GPL-3.0-or-later |
-| Tests | 6 (`ctest`) |
+| Tests | 14 (`ctest`) |
 
 ## 📡 What it is
 

@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- README (eight languages): the number of automated tests.
 - Bus of the module controllers: the frames of the protocol (checked against the shared vectors of SYNWAVE-CORE), the claim of the address of a slot, the table of states, and SIMULATED nodes of the fan board, an amplifier module or driver and a power supply on a simulated bus (`tools/node_simulator.cpp`). No pin or bus is driven; nothing has run on hardware. `docs/CAN_BUS.md`.
 - The project manifest and the texts of the README files (eight languages) describe what the repository does today in place of calling it a skeleton.
 - README (eight languages): the quick facts give the number of automated tests. The list of repositories includes SYNWAVE-IOS.

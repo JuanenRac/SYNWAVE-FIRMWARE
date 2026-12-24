@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Tecnologie | C++17 |
 | Destinazione | Microcontrollori dei moduli |
 | Licenza | GPL-3.0-or-later |
-| Test | 6 (`ctest`) |
+| Test | 14 (`ctest`) |
 
 ## 📡 Che cos'è
 

@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | 技术栈 | C++17 |
 | 目标环境 | 模块微控制器 |
 | 许可证 | GPL-3.0-or-later |
-| 测试 | 6 (`ctest`) |
+| 测试 | 14 (`ctest`) |
 
 ## 📡 项目简介
 
