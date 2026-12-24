@@ -13,6 +13,9 @@
 
 #include "address_claim.hpp"
 #include "can_protocol.hpp"
+#include "fault_log.hpp"
+#include "fw_update.hpp"
+#include "node_states.hpp"
 
 namespace synwave::firmware {
 
@@ -20,6 +23,22 @@ constexpr std::uint32_t kHostTimeoutMs = 300;
 constexpr std::uint32_t kNodeHeartbeatMs = 100;
 constexpr std::uint32_t kAlarmRepeatMs = 1000;
 constexpr std::uint32_t kSendOffsetMs = 3;  // times the address, so that the nodes do not all speak at once
+constexpr std::uint32_t kFwIdleMs = 10000;  // an update with no frame for this long is given up
+constexpr std::uint32_t kCountersSaveMs = 3600000;
+constexpr std::uint8_t kHostBiasPermitted = 1;
+constexpr std::uint8_t kHostService = 2;  // the equipment is being serviced
+
+// What the pages of INFO say and the node cannot know by itself. Zero is "not known", never a measurement.
+struct NodeInfo {
+    std::uint8_t minor = 0, patch = 0, board_revision = 0, limit_set = 0, image_slot = 0;
+    std::uint32_t image_crc = 0;
+    std::uint16_t security_counter = 0;
+    std::uint32_t limits_crc = 0;
+    std::uint32_t limits_version = 0;  // 3 bytes
+    std::uint32_t calibration_crc = 0;
+    std::uint16_t calibration_days = 0;  // since 2020-01-01
+    std::uint8_t calibration_status = 0;  // 0 missing, 1 valid, 2 expired
+};
 
 class CanPort {
 public:
@@ -62,7 +81,17 @@ public:
     void start(const std::uint8_t (&position_reads)[3], std::uint32_t now) {
         for (unsigned i = 0; i < 3; ++i) position_[i] = position_reads[i];  // kept for a claim after bus-off
         claim_.start(read_position(position_, board_), fingerprint_, now);
+        now_ = now;
+        started_at_ = now;
         ++boot_;
+        if (journal_ != nullptr) {
+            ++counters_.starts;
+            counters_.save(*counter_store_);
+            boot_ = counters_.starts;
+            counted_at_ = now;
+            saved_at_ = now;
+            record(Alarm::kNodeReset, Severity::kInfo, static_cast<std::uint16_t>(counters_.cause));
+        }
         bus_off_wait_ = 0;
         have_last_ = false;
         started_ = true;
@@ -72,6 +101,7 @@ public:
 
     void receive(const CanFrame& frame, std::uint32_t now) override {
         if (!started_ || bus_off_) return;
+        now_ = now;
         Msg message{};
         std::uint8_t address = 0;
         if (!parse(frame, message, address)) {
@@ -90,6 +120,8 @@ public:
             acknowledge(static_cast<std::uint8_t>(Order::kInhibit), frame.data[1], {Result::kAccepted, 0, 0});
         } else if (message == Msg::kCommand) {
             command(frame, now);
+        } else if ((message == Msg::kFwControl || message == Msg::kFwData) && address == claim_.address() && claim_.owned()) {
+            firmware(message, frame, now);  // never by a group: one node at a time
         }
     }
 
@@ -99,6 +131,9 @@ public:
 
     void tick(std::uint32_t now) override {
         if (!started_) return;
+        now_ = now;
+        count_time(now);
+        watch_update(now);
         if (bus_off_) {
             if (now - bus_off_at_ < bus_off_wait_) {
                 run(now);  // ramps and protections go on without the bus
@@ -138,6 +173,22 @@ public:
         bus_off_wait_ = bus_off_wait_ == 0 ? 1000 : bus_off_wait_ * 2 > 30000 ? 30000 : bus_off_wait_ * 2;
     }
 
+    // The update over the bus. Without it a node refuses every FW_CONTROL.
+    void set_updater(FwReceiver* updater) { updater_ = updater; }
+    // The fault log and the counters of life. Without them READ_LOG is not known.
+    void set_journal(FaultLog* log, RecordStore* counters, ResetCause cause) {
+        journal_ = log;
+        counter_store_ = counters;
+        counters_.load(*counters);
+        counters_.cause = cause;
+    }
+    NodeInfo info;
+
+    bool updating() const { return updater_ != nullptr && updater_->updating(); }
+    bool on_trial() const { return updater_ != nullptr && updater_->loader().pending(); }
+    // The node asks to be reset: a new image was activated, or the one on trial was not confirmed in time.
+    bool reset_wanted() const { return reset_wanted_; }
+
     AddressState address_state() const { return claim_.state(); }
     std::uint8_t address() const { return claim_.address(); }
     std::uint64_t fingerprint() const { return fingerprint_; }
@@ -163,6 +214,15 @@ protected:
     virtual void report(std::uint32_t now) = 0;             // measurements: only with the address won
     virtual std::uint8_t state_number() const = 0;
     virtual std::uint8_t state_flags() const = 0;
+    virtual bool outputs_off() const = 0;                  // nothing this node drives can feed the RF
+    virtual void on_update(std::uint32_t) {}               // an update begins: to the safe side
+    virtual void log_measures(std::uint16_t (&out)[kLogMeasures]) const = 0;
+
+    std::uint8_t host_flags() const { return host_fresh() ? host_flags_ : 0; }
+
+    static std::uint16_t logged(const Reading& value) {
+        return value.valid ? static_cast<std::uint16_t>(value.raw) : kLogNotMeasured;
+    }
 
     void transmit(const CanFrame& frame) {
         if (claim_.owned() && !port_.send(frame, false)) ++dropped_;
@@ -182,6 +242,7 @@ protected:
             return;
         }
         *free = Slot{code, severity, flags, value, ++alarm_number_, 0, true, false, false, false};
+        record(code, severity, value);
     }
 
     void drop(Alarm code) {
@@ -225,7 +286,7 @@ private:
     void send_heartbeat() {
         CanFrame frame = make_frame(Msg::kNodeHeartbeat, claim_.address());
         put(frame, 0, 2, ++heartbeat_counter_);
-        frame.data[2] = state_number();
+        frame.data[2] = updating() ? static_cast<std::uint8_t>(NodeState::kUpdate) : state_number();
         frame.data[3] = state_flags();
         put(frame, 4, 2, boot_);
         std::uint8_t active = 0;
@@ -304,8 +365,12 @@ private:
         }
         OrderReply reply;
         const bool reads = order == Order::kReadInfo || order == Order::kReadLog;
+        const bool turns_on = (order == Order::kSetState && value > static_cast<std::uint32_t>(NodeState::kSafeOff)) ||
+                              (order == Order::kPsuOutput && value != 0);
         if (host_seen_ && host_major_ != version_major_ && !reads) {
             reply.result = Result::kIncompatible;
+        } else if ((updating() && !reads && order != Order::kAckAlarm) || (on_trial() && turns_on)) {
+            reply.result = Result::kBusy;  // nothing comes on during an update or before it is confirmed
         } else if (order == Order::kAckAlarm) {
             reply.result = Result::kOutOfLimits;
             for (Slot& slot : alarms_) {
@@ -315,14 +380,11 @@ private:
                 }
             }
         } else if (order == Order::kReadInfo) {
-            reply.result = Result::kOutOfLimits;  // only page 0 is kept today
-            if (parameter == 0) {
-                reply = {Result::kAccepted, 0, 0};
-                CanFrame info = make_frame(Msg::kInfo, claim_.address());
-                info.data[1] = version_major_;
-                info.data[4] = static_cast<std::uint8_t>(type_);
-                transmit(info);
-            }
+            reply.result = Result::kOutOfLimits;
+            if (send_info(parameter)) reply = {Result::kAccepted, parameter, 0};
+        } else if (order == Order::kReadLog && journal_ != nullptr) {
+            reply.result = Result::kOutOfLimits;  // no record of that number in the ring
+            if (send_log(parameter)) reply = {Result::kAccepted, parameter, 0};
         } else {
             reply = on_order(order, parameter, value, now);
         }
@@ -330,6 +392,143 @@ private:
         last_reply_ = reply;
         have_last_ = true;
         acknowledge(number, counter, reply);
+    }
+
+    void record(Alarm code, Severity severity, std::uint16_t value) {
+        if (journal_ == nullptr) return;
+        LogEntry entry;
+        entry.code = static_cast<std::uint16_t>(code);
+        entry.severity = static_cast<std::uint8_t>(severity);
+        entry.state = state_number();
+        entry.value = value;
+        entry.seconds = (now_ - started_at_) / 1000;
+        entry.start = boot_;
+        log_measures(entry.measures);
+        if (journal_->add(entry) == 0) ++dropped_;
+    }
+
+    void count_time(std::uint32_t now) {
+        if (journal_ == nullptr) return;
+        while (now - counted_at_ >= 1000) {
+            counted_at_ += 1000;
+            ++counters_.seconds;
+        }
+        if (now - saved_at_ >= kCountersSaveMs) {
+            saved_at_ = now;
+            counters_.save(*counter_store_);
+        }
+    }
+
+    bool send_info(std::uint16_t page) {
+        CanFrame frame = make_frame(Msg::kInfo, claim_.address());
+        frame.data[0] = static_cast<std::uint8_t>(page);
+        switch (page) {
+            case 0:
+                frame.data[1] = version_major_;
+                frame.data[2] = info.minor;
+                frame.data[3] = info.patch;
+                frame.data[4] = static_cast<std::uint8_t>(type_);
+                frame.data[5] = info.board_revision;
+                frame.data[6] = info.limit_set;
+                frame.data[7] = info.image_slot;
+                break;
+            case 1:
+                put(frame, 1, 4, info.image_crc);
+                put(frame, 5, 2, info.security_counter);
+                break;
+            case 2:
+                put(frame, 1, 4, info.limits_crc);
+                put(frame, 5, 3, info.limits_version);
+                break;
+            case 3:
+                put(frame, 1, 4, info.calibration_crc);
+                put(frame, 5, 2, info.calibration_days);
+                frame.data[7] = info.calibration_status;
+                break;
+            case 4:
+                if (journal_ == nullptr) return false;
+                put(frame, 1, 4, counters_.seconds / 3600);
+                put(frame, 5, 2, counters_.starts);
+                frame.data[7] = static_cast<std::uint8_t>(counters_.cause);
+                break;
+            case 5:
+                if (journal_ == nullptr) return false;
+                put(frame, 1, 4, journal_->saved());
+                put(frame, 5, 2, journal_->oldest());
+                break;
+            default:
+                return false;
+        }
+        transmit(frame);
+        return true;
+    }
+
+    // The parameter holds the low 16 bits of the number: the newest record with them is meant.
+    bool send_log(std::uint16_t low) {
+        const std::uint32_t saved = journal_->saved();
+        const std::uint32_t number = saved - static_cast<std::uint16_t>(saved - low);
+        std::uint8_t data[kLogRecordBytes];
+        if (!journal_->read(number, data)) return false;
+        for (unsigned part = 0; part < kLogParts; ++part) {
+            CanFrame frame = make_frame(Msg::kLogData, claim_.address());
+            put(frame, 0, 2, low);
+            frame.data[2] = static_cast<std::uint8_t>(part);
+            for (unsigned i = 0; i < 5 && part * 5 + i < kLogRecordBytes; ++i) frame.data[3 + i] = data[part * 5 + i];
+            transmit(frame);
+        }
+        return true;
+    }
+
+    void send_status(const FwStatus& status) {
+        CanFrame frame = make_frame(Msg::kFwStatus, claim_.address());
+        frame.data[0] = static_cast<std::uint8_t>(status.state);
+        frame.data[1] = static_cast<std::uint8_t>(status.result);
+        put(frame, 2, 2, status.first_index);
+        put(frame, 4, 4, status.received);
+        transmit(frame);
+    }
+
+    bool rf_inhibited() const { return host_fresh() && (host_flags_ & kHostBiasPermitted) == 0; }
+
+    void firmware(Msg message, const CanFrame& frame, std::uint32_t now) {
+        if (updater_ == nullptr) {
+            if (message == Msg::kFwControl) send_status({FwState::kIdle, FwResult::kState, 0, 0});
+            return;
+        }
+        fw_at_ = now;
+        if (message == Msg::kFwData) {
+            FwStatus status;
+            if (updater_->data(static_cast<std::uint16_t>(get(frame, 0, 2)), frame.data + 2, status)) send_status(status);
+            return;
+        }
+        const auto operation = static_cast<FwOperation>(frame.data[0]);
+        if (operation != FwOperation::kAbort) {
+            // CONFIRM keeps an image that is already running; everything else needs the outputs off as well.
+            if (!rf_inhibited()) {
+                send_status({updater_->state(), FwResult::kRfNotInhibited, 0, 0});
+                return;
+            }
+            if (operation == FwOperation::kBegin && !outputs_off()) {
+                send_status({updater_->state(), FwResult::kState, 0, 0});
+                return;
+            }
+        }
+        const FwStatus status = updater_->control(operation, frame.data[1], frame.data[2], frame.data[3],
+                                                  static_cast<std::uint32_t>(get(frame, 4, 4)));
+        if (operation == FwOperation::kBegin && updater_->updating()) on_update(now);
+        send_status(status);
+        if (operation == FwOperation::kActivate && updater_->activated()) reset_wanted_ = true;
+    }
+
+    void watch_update(std::uint32_t now) {
+        if (updater_ == nullptr) return;
+        if (updater_->loader().pending() && now - started_at_ >= kConfirmMs) reset_wanted_ = true;
+        if (!updater_->updating() || updater_->activated()) return;
+        if (!rf_inhibited()) {
+            send_status(updater_->stop(host_fresh() ? FwResult::kRfNotInhibited : FwResult::kState));
+        } else if (now - fw_at_ >= kFwIdleMs) {
+            send_status(updater_->stop(FwResult::kState));
+        }
     }
 
     CanPort& port_;
@@ -354,6 +553,16 @@ private:
     std::uint32_t ignored_ = 0;
     std::uint32_t dropped_ = 0;
     std::uint8_t host_major_ = 0;
+    FwReceiver* updater_ = nullptr;
+    FaultLog* journal_ = nullptr;
+    RecordStore* counter_store_ = nullptr;
+    LifeCounters counters_;
+    std::uint32_t now_ = 0;
+    std::uint32_t started_at_ = 0;
+    std::uint32_t counted_at_ = 0;
+    std::uint32_t saved_at_ = 0;
+    std::uint32_t fw_at_ = 0;
+    bool reset_wanted_ = false;
     std::uint8_t host_flags_ = 0;
     bool host_seen_ = false;
     bool host_lost_ = false;

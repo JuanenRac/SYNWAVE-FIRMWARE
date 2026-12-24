@@ -20,11 +20,12 @@ enum class NodeState : std::uint8_t {
     kActive = 4,
     kDerated = 5,
     kFaultLatched = 6,
-    kService = 7,  // number reserved; no order leads here yet
-    kUpdate = 8,   // number reserved; there is no loader on the bus yet
+    kService = 7,  // gates off; reached by an authorised order while the equipment is in service
+    kUpdate = 8,   // told in the heartbeat while the loader takes an image
 };
 
 constexpr std::uint32_t kDriveOffMs = 1000;
+constexpr std::uint32_t kServiceIdleMs = 10 * 60 * 1000;
 
 // What the node knows when an order arrives. Everything unknown is false.
 struct Conditions {
@@ -53,6 +54,7 @@ public:
             return Result::kOutOfLimits;
         }
         if (state_ == NodeState::kFaultLatched) return Result::kFaultPresent;
+        if (state_ == NodeState::kService) return Result::kWrongState;  // through SAFE_OFF
         if (target == static_cast<std::uint32_t>(NodeState::kReady)) {
             if (!now.limits_valid || !now.rails_ok || !now.host_fresh) return Result::kWrongState;
             state_ = NodeState::kReady;
@@ -70,6 +72,20 @@ public:
     // INHIBIT and a lost host heartbeat: off, unless a fault is already latched.
     void safe_off() {
         if (state_ != NodeState::kBoot && state_ != NodeState::kFaultLatched) state_ = NodeState::kSafeOff;
+    }
+
+    // An authorised order of the service: only from off, and it never biases.
+    Result enter_service(bool equipment_in_service, std::uint32_t now_ms) {
+        if (state_ == NodeState::kFaultLatched) return Result::kFaultPresent;
+        if (!equipment_in_service || (state_ != NodeState::kSafeOff && state_ != NodeState::kService)) return Result::kWrongState;
+        state_ = NodeState::kService;
+        service_at_ = now_ms;
+        return Result::kAccepted;
+    }
+
+    // Ten minutes without an order, or the equipment out of service, ends it.
+    void watch_service(bool equipment_in_service, std::uint32_t now_ms) {
+        if (state_ == NodeState::kService && (!equipment_in_service || now_ms - service_at_ >= kServiceIdleMs)) state_ = NodeState::kSafeOff;
     }
 
     // The host no longer permits bias.
@@ -116,6 +132,7 @@ private:
     NodeState state_ = NodeState::kBoot;
     bool drive_seen_ = false;
     std::uint32_t drive_at_ = 0;
+    std::uint32_t service_at_ = 0;
 };
 
 }  // namespace synwave::firmware

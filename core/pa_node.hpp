@@ -14,6 +14,9 @@
 
 namespace synwave::firmware {
 
+constexpr std::int32_t kTrimStepMv = 50;   // most of one GATE_TRIM
+constexpr std::int32_t kTrimTotalMv = 200;  // most the sum of them may reach
+
 // In the units of the frames: 10 mV, 10 mA, 0.1 W, 10 mW, 0.1 degC, 1 mV.
 struct PaSensors {
     Reading drain_voltage, current_a, current_b;
@@ -53,12 +56,13 @@ public:
     bool gates_biased() const { return machine_.powered(); }
     std::int32_t power_limit() const { return power_limit_; }
     std::uint16_t allowed_permille() const { return allowed_; }
+    std::int32_t gate_trim(unsigned half) const { return trim_[half & 1]; }  // mV
 
 protected:
     void on_inhibit(std::uint32_t) override { machine_.safe_off(); }
     void on_host_lost(std::uint32_t) override { machine_.safe_off(); }
 
-    OrderReply on_order(Order order, std::uint16_t, std::uint32_t value, std::uint32_t) override {
+    OrderReply on_order(Order order, std::uint16_t parameter, std::uint32_t value, std::uint32_t now) override {
         switch (order) {
             case Order::kSetState: {
                 const Result result = machine_.set_state(value, conditions());
@@ -71,7 +75,7 @@ protected:
                 power_limit_ = static_cast<std::int32_t>(value);
                 return {Result::kAccepted, value, 0};
             case Order::kGateTrim:
-                return {Result::kWrongState, 0, 0};  // needs the service state
+                return trim(parameter, value, now);
             case Order::kClearFault: {
                 const Result result = machine_.clear_fault(cause_present() || !over_temperature_.clear());
                 if (result == Result::kAccepted) {
@@ -86,6 +90,7 @@ protected:
 
     void run(std::uint32_t now) override {
         machine_.boot_done(true);
+        machine_.watch_service(in_service(), now);
         const bool hot = limits_.valid && sensors.flange.valid && sensors.flange.raw >= limits_.temperature_trip;
         over_temperature_.update(hot, sensors.flange.valid ? 0 : kHostTimeoutMs + 1);
         if (!bias_permitted()) machine_.bias_withdrawn();
@@ -132,9 +137,31 @@ protected:
         return static_cast<std::uint8_t>((sensors.hardware_trip || !sensors.loop_closed ? 1U : 0U) | (limits_.valid ? 6U : 0U));
     }
 
+    bool outputs_off() const override { return !machine_.powered(); }
+    void on_update(std::uint32_t) override { machine_.safe_off(); }
+    void log_measures(std::uint16_t (&out)[kLogMeasures]) const override {
+        const Reading values[kLogMeasures] = {sensors.drain_voltage, sensors.current_a, sensors.current_b,
+                                              sensors.forward, sensors.reflected, sensors.flange};
+        for (unsigned i = 0; i < kLogMeasures; ++i) out[i] = logged(values[i]);
+    }
+
 private:
     static constexpr Alarm kLatching[] = {Alarm::kHardwareTrip, Alarm::kOvervoltage, Alarm::kOvercurrent,
                                           Alarm::kReflectedPower, Alarm::kOvertemperature, Alarm::kSensorInvalid};
+
+    bool in_service() const { return (host_flags() & kHostService) != 0 && !bias_permitted(); }
+
+    // parameter: 0 half A, 1 half B; value: millivolts, signed. The answer is the trim as it stands.
+    OrderReply trim(std::uint16_t half, std::uint32_t value, std::uint32_t now) {
+        const auto step = static_cast<std::int32_t>(value);
+        const Result result = machine_.enter_service(in_service() && limits_.valid, now);
+        if (result != Result::kAccepted) return {result, 0, 0};
+        if (half > 1 || step < -kTrimStepMv || step > kTrimStepMv || trim_[half] + step < -kTrimTotalMv || trim_[half] + step > kTrimTotalMv) {
+            return {Result::kOutOfLimits, half > 1 ? 0U : static_cast<std::uint32_t>(trim_[half]), 0};
+        }
+        trim_[half] += step;
+        return {Result::kAccepted, static_cast<std::uint32_t>(trim_[half]), 0};
+    }
 
     // The readings a limit needs. Without one of them the module cannot stay biased.
     bool sensors_usable() const {
@@ -187,6 +214,7 @@ private:
     Every fast_;
     Every slow_;
     std::int32_t power_limit_ = 0;
+    std::int32_t trim_[2] = {};
     std::uint16_t allowed_ = 1000;
     std::uint8_t sample_ = 0;
 };
