@@ -30,4 +30,4 @@ node tools/sign_firmware.mjs --key /path/outside/update_signing_ed25519.pem <fil
 
 ## Not there yet
 
-The bus of the modules, the pins of a module and the limits of each module type. Nothing has been tried on real hardware, and the fast protection does not depend on this code.
+The CAN driver of a chip (the protocol and the nodes exist only simulated, `docs/CAN_BUS.md`), the pins of a module and the limits of each module type. Nothing has been tried on real hardware, and the fast protection does not depend on this code.

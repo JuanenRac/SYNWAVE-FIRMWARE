@@ -31,6 +31,19 @@ add_executable(test_node_cuts tests/test_node_cuts.cpp)
 target_include_directories(test_node_cuts PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/core")
 add_test(NAME node_cuts COMMAND test_node_cuts)
 
+# The bus of the module controllers: frames, address claim, states and the simulated nodes.
+foreach(name can_protocol address_claim can_nodes)
+  add_executable(test_${name} tests/test_${name}.cpp)
+  target_include_directories(test_${name} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/core")
+  add_test(NAME ${name} COMMAND test_${name})
+endforeach()
+
+add_executable(node_simulator tools/node_simulator.cpp)
+target_include_directories(node_simulator PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/core")
+foreach(fault none fan_stop duplicate host_lost hw_trip)
+  add_test(NAME node_simulator_${fault} COMMAND node_simulator ${fault} 12000)
+endforeach()
+
 # The simulated module controller: the same core the chip will carry, run on a PC.
 add_executable(module_simulator tools/module_simulator.cpp)
 target_include_directories(module_simulator PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/core")
