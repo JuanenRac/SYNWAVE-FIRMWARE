@@ -19,6 +19,12 @@ CHECK = (
 )
 
 
+CHECK_IMAGE = (
+    "const c=require('crypto'),f=require('fs');const [key,file]=process.argv.slice(1);const i=f.readFileSync(file);"
+    "process.exit(c.verify(null,i.subarray(0,192),c.createPublicKey(f.readFileSync(key)),i.subarray(192,256))?0:1)"
+)
+
+
 @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
 class SignFirmwareTest(unittest.TestCase):
     def test_signature_file(self):
@@ -35,6 +41,23 @@ class SignFirmwareTest(unittest.TestCase):
                 ("synwave-fw-update/1", "synwave-firmware", "simulator", "0.1.0", 500, hashlib.sha256(image.read_bytes()).hexdigest()),
             )
             subprocess.run(["node", "-e", CHECK, str(key), str(signature)], check=True, capture_output=True)
+
+    def test_image_for_the_loader_of_a_node(self):
+        with tempfile.TemporaryDirectory() as folder:
+            key = Path(folder) / "throwaway.pem"
+            key.write_bytes(subprocess.run(["node", "-p", MAKE_KEY], capture_output=True, check=True).stdout)
+            program = Path(folder) / "program.bin"
+            program.write_bytes(b"program" * 50)
+            call = ["node", str(ROOT / "tools" / "sign_firmware.mjs"), "--can", "--family", "pa", "--version", "1.2.3",
+                    "--counter", "4", "--boards", "1-2", "--key", str(key), str(program)]
+            subprocess.run(call, check=True, capture_output=True)
+            image = Path(f"{program}.swfw").read_bytes()
+            self.assertEqual((image[:4], image[6], image[8], image[9], image[10], image[12:16]), (b"SWFW", 1, 1, 2, 4, bytes([1, 2, 3, 0])))
+            self.assertEqual(int.from_bytes(image[16:20], "little"), 350)
+            self.assertEqual(image[32:64], hashlib.sha256(image[256:]).digest())
+            subprocess.run(["node", "-e", CHECK_IMAGE, str(key), f"{program}.swfw"], check=True, capture_output=True)
+            call[call.index("pa")] = "toaster"
+            self.assertNotEqual(subprocess.run(call, capture_output=True).returncode, 0)
 
     def test_wrong_name_is_refused(self):
         with tempfile.TemporaryDirectory() as folder:

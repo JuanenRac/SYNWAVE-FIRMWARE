@@ -126,6 +126,17 @@ protected:
     std::uint8_t state_number() const override { return static_cast<std::uint8_t>(machine_.state()); }
     std::uint8_t state_flags() const override { return limits_known() ? 6 : 0; }
 
+    bool outputs_off() const override { return !main_on_ && applied_ == 0 && !aux_on_; }
+    void on_update(std::uint32_t) override {
+        shut_main();
+        machine_.safe_off();
+    }
+    void log_measures(std::uint16_t (&out)[kLogMeasures]) const override {
+        const Reading values[kLogMeasures] = {Reading{applied_voltage(), true}, sensors.output_current, sensors.temperature,
+                                              sensors.aux_voltage, sensors.aux_current, sensors.driver_current};
+        for (unsigned i = 0; i < kLogMeasures; ++i) out[i] = logged(values[i]);
+    }
+
 private:
     bool limits_known() const { return limits.ceiling > 0 && limits.voltage_min > 0 && limits.voltage_min <= limits.ceiling; }
 

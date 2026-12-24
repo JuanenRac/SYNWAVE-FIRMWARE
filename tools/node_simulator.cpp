@@ -2,13 +2,14 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>. GPL-3.0-or-later.
 //
 // Every value is invented and every line says SIMULATED. No bus, pin or RF output exists here.
-// Usage: node_simulator [none|fan_stop|duplicate|host_lost|hw_trip] [milliseconds]
+// Usage: node_simulator [none|fan_stop|duplicate|host_lost|hw_trip|update] [milliseconds]
+// "update" sends an image signed with a throwaway key to the fan board and confirms it.
 
 #include <cstdio>
 #include <cstdlib>
 #include <string>
 
-#include "sim_can.hpp"
+#include "sim_update.hpp"
 
 using namespace synwave::firmware;
 
@@ -22,14 +23,52 @@ void print(const char* name, const CanNode& node, const SimHost& host) {
                 host.count(Msg::kNodeHeartbeat, node.address()), host.count(Msg::kAlarm, node.address()));
 }
 
+// The fan board takes a new image over the bus, resets and is confirmed. Everything is SIMULATED.
+int update() {
+    SimPower power;
+    SimFlash flash(&power);
+    SimRecords state;
+    const SimKey key;
+    SimImage spec;
+    spec.minor = 1;
+    const std::vector<std::uint8_t> factory = sim_image(spec, key);
+    flash.write(0, 0, factory.data(), factory.size());
+    BootLoader loader(flash, state, Family::kFan, 1, key.keys());
+    loader.boot();
+    FwReceiver receiver(loader);
+
+    SimBus bus;
+    SimHost host;
+    SimPort port;
+    FanNode fans(port, 0, "SIMULATED-FAN");
+    simulate(fans);
+    fans.set_updater(&receiver);
+    host.bias_permitted = false;  // the RF is inhibited for the update
+    bus.attach(host, host.port);
+    bus.attach(fans, port);
+    start_at(fans, slot_pins(23), 0);
+    bus.run(1500);
+
+    SimUpdater updater(host, 23, [&bus] { bus.step(); });
+    spec.minor = 2;
+    spec.security_counter = 2;
+    const int sent = updater.send(sim_image(spec, key), spec);
+    const int activated = updater.control(FwOperation::kActivate);
+    const int booted = loader.boot();
+    const bool confirmed = loader.confirm();
+    std::printf("SIMULATED update sent=%d activated=%d zone=%d confirmed=%d\n", sent, activated, booted, confirmed ? 1 : 0);
+    return sent == 0 && activated == 0 && booted == 1 && confirmed ? 0 : 1;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
     const std::string fault = argc > 1 ? argv[1] : "none";
+    if (fault == "update") return update();
     const auto length = static_cast<std::uint32_t>(argc > 2 ? std::strtoul(argv[2], nullptr, 10) : 8000UL);
     if ((fault != "none" && fault != "fan_stop" && fault != "duplicate" && fault != "host_lost" && fault != "hw_trip") ||
         length < 8000 || length > 600000) {
-        std::fprintf(stderr, "usage: node_simulator [none|fan_stop|duplicate|host_lost|hw_trip] [8000..600000 ms]\n");
+        std::fprintf(stderr, "usage: node_simulator [none|fan_stop|duplicate|host_lost|hw_trip|update] [8000..600000 ms]\n");
         return 2;
     }
 

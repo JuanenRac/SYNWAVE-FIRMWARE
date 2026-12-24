@@ -99,7 +99,7 @@ protected:
         const bool starting = now - began_ < kFanStartMs;
         if (starting) {
             mode_ = FanMode::kStart;
-        } else if (!host_fresh() || !ordered_ || address_state() != AddressState::kOwned) {
+        } else if (!host_fresh() || !ordered_ || updating() || address_state() != AddressState::kOwned) {
             mode_ = FanMode::kFull;
         } else {
             mode_ = manual_ ? FanMode::kService : FanMode::kRun;
@@ -160,6 +160,14 @@ protected:
         return static_cast<std::uint8_t>(state);
     }
     std::uint8_t state_flags() const override { return 6; }
+
+    bool outputs_off() const override { return true; }  // fans feed no RF; they run at full during an update
+    void on_update(std::uint32_t) override { lose_orders(); }
+    void log_measures(std::uint16_t (&out)[kLogMeasures]) const override {
+        const Reading values[5] = {sensors.supply_voltage, sensors.supply_current, sensors.inlet, sensors.board, sensors.outlet};
+        for (unsigned i = 0; i < 5; ++i) out[i] = logged(values[i]);
+        out[5] = kLogNotMeasured;
+    }
 
 private:
     void lose_orders() {

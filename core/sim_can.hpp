@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -69,6 +70,7 @@ public:
                 ++errors;
                 continue;
             }
+            if (lose && lose(item.frame)) continue;  // acknowledged on the wire and lost by the receiver
             for (std::size_t i = 0; i < members.size(); ++i) {
                 if (i != item.from && members[i].connected) members[i].endpoint->receive(item.frame, now);
             }
@@ -80,6 +82,7 @@ public:
         for (std::uint32_t i = 0; i < ms; ++i) step();
     }
 
+    std::function<bool(const CanFrame&)> lose;
     std::vector<Member> members;
     std::uint32_t now = 0;
     std::uint32_t errors = 0;
@@ -100,7 +103,7 @@ public:
         if (!beating || !beat_.due(now, 100)) return;
         CanFrame frame = make_frame(Msg::kHostHeartbeat, kAllNodes);
         put(frame, 0, 2, ++counter_);
-        frame.data[3] = bias_permitted ? 1 : 0;
+        frame.data[3] = static_cast<std::uint8_t>((bias_permitted ? kHostBiasPermitted : 0) | (service ? kHostService : 0));
         put(frame, 4, 2, boot);
         frame.data[6] = version_major;
         port.send(frame, false);
@@ -140,6 +143,7 @@ public:
     std::vector<Heard> heard;
     bool beating = true;
     bool bias_permitted = true;
+    bool service = false;
     std::uint16_t boot = 1;
     std::uint8_t version_major = 0;
 

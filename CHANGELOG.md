@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Node loader and update over the bus, on a SIMULATED flash: signed images in two zones, one boot to confirm a new one and way back without it, updates only with the RF inhibited and the outputs off. `tools/sign_firmware.mjs --can` packs the images. No key is built in and no chip is written.
+- Node fault log (`READ_LOG`), pages 0 to 5 of `INFO`, counters of life, and the `SERVICE` and `UPDATE` states. `docs/CAN_BUS.md`.
 - README (eight languages): the number of automated tests.
 - Bus of the module controllers: the frames of the protocol (checked against the shared vectors of SYNWAVE-CORE), the claim of the address of a slot, the table of states, and SIMULATED nodes of the fan board, an amplifier module or driver and a power supply on a simulated bus (`tools/node_simulator.cpp`). No pin or bus is driven; nothing has run on hardware. `docs/CAN_BUS.md`.
 - The project manifest and the texts of the README files (eight languages) describe what the repository does today in place of calling it a skeleton.
