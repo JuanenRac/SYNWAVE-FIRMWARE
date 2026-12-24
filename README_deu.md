@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Technik | C++17 |
 | Ziel | Mikrocontroller der Module |
 | Lizenz | GPL-3.0-or-later |
-| Tests | 6 (`ctest`) |
+| Tests | 14 (`ctest`) |
 
 ## 📡 Worum es geht
 

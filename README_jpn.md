@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | 技術構成 | C++17 |
 | 対象 | モジュールのマイコン |
 | ライセンス | GPL-3.0-or-later |
-| テスト | 6 (`ctest`) |
+| テスト | 14 (`ctest`) |
 
 ## 📡 これは何か
 
