@@ -13,7 +13,7 @@
   ],
   "deployment_target": "Module microcontrollers",
   "maturity": "scaffolding",
-  "evidence": "none",
+  "evidence": "simulator",
   "hardware_bound": true,
   "family": "Firmware",
   "parent": "SYNWAVE-CORE",

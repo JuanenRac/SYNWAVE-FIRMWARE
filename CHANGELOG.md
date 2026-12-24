@@ -12,6 +12,10 @@ All notable changes to this project are documented here.
 - The project manifest and the texts of the README files (eight languages) describe what the repository does today in place of calling it a skeleton.
 - README (eight languages): the quick facts give the number of automated tests. The list of repositories includes SYNWAVE-IOS.
 
+### Changed
+
+- Project manifest: `evidence` is now `simulator`, from `tests/test_address_claim.cpp` (modules on a simulated CAN bus, `ctest`). The maturity does not change; nothing has run on hardware.
+
 ## [0.0.1] - Test coverage and documentation
 
 - Repository skeleton: Host-tested protection state that latches faults and treats old telemetry as unknown.
