@@ -65,6 +65,8 @@ Ogni microcontrollore è scelto in base ai requisiti della sua posizione. La pri
 
 Un nucleo C++ testato sul computer con uno stato di protezione che memorizza i guasti e considera sconosciuta la telemetria vecchia. Ha inoltre la base dei controllori di modulo: impostazioni in due copie verificate, identità e stato, e aggiornamenti firmati disattivati per impostazione predefinita, compilata per la Waveshare ESP32-P4-ETH e mai eseguita su una scheda.
 
+Sono provati su computer un caricatore dei nodi con aggiornamenti firmati tramite il bus su una flash simulata, un registro dei guasti e un bus simulato con nodi di ventole, amplificatore e alimentatore; non si pilota alcun pin né bus.
+
 ## 📊 Stato del progetto
 
 | Voce | Stato |

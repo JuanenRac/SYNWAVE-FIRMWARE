@@ -65,6 +65,8 @@ Jeder Mikrocontroller wird nach den Anforderungen seines Einbauorts gewählt. Da
 
 Ein auf dem Rechner getesteter C++-Kern mit einem Schutzzustand, der Fehler festhält und alte Telemetrie als unbekannt wertet. Dazu kommen die Grundlagen der Modul-Controller: Einstellungen in zwei geprüften Kopien, Identität und Status sowie signierte, standardmäßig abgeschaltete Updates, gebaut für das Waveshare ESP32-P4-ETH und nicht auf einem Board ausgeführt.
 
+Auf einem Rechner erprobt sind ein Knoten-Lader mit signierten Updates über den Bus auf simuliertem Flash, ein Fehlerprotokoll und ein simulierter Bus mit Lüfter-, Verstärker- und Netzteilknoten; weder Pins noch ein Bus werden angesteuert.
+
 ## 📊 Projektstatus
 
 | Punkt | Stand |
