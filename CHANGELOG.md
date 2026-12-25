@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- README (eight languages) and architecture page: what the repository does today and the current number of automated tests.
+- CI: a push starts the workflow only on `main`, so a pull request is checked once.
 - README (eight languages): the number of automated tests.
 - Node loader and update over the bus, on a SIMULATED flash: signed images in two zones, one boot to confirm a new one and way back without it, updates only with the RF inhibited and the outputs off. `tools/sign_firmware.mjs --can` packs the images. No key is built in and no chip is written.
 - Node fault log (`READ_LOG`), pages 0 to 5 of `INFO`, counters of life, and the `SERVICE` and `UPDATE` states. `docs/CAN_BUS.md`.

@@ -65,6 +65,8 @@ Each microcontroller is chosen by the requirements of its place. The first board
 
 A host-tested C++ core with a protection state that latches faults and treats old telemetry as unknown. It also has the basics of the module controllers: settings kept in two checked copies, identity and status, and signed updates that are off by default, built for the Waveshare ESP32-P4-ETH and not run on a board.
 
+A node loader with signed updates over the bus on a simulated flash, a fault log and a simulated bus with fan, amplifier and supply nodes are tried on a host; no pin or bus is driven.
+
 ## 📊 Project status
 
 | Item | State |

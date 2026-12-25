@@ -65,6 +65,8 @@ Cada microcontrolador é escolhido pelos requisitos do seu lugar. A primeira pla
 
 Um núcleo C++ testado no computador com um estado de proteção que retém falhas e trata a telemetria antiga como desconhecida. Tem ainda a base dos controladores de módulo: definições guardadas em duas cópias verificadas, identidade e estado, e atualizações assinadas desligadas por omissão, compilada para a Waveshare ESP32-P4-ETH e nunca executada numa placa.
 
+São experimentados num computador um carregador de nós com atualizações assinadas pelo barramento sobre uma memória flash simulada, um registo de falhas e um barramento simulado com nós de ventoinhas, amplificador e alimentação; nenhum pino nem barramento é acionado.
+
 ## 📊 Estado do projeto
 
 | Item | Estado |
