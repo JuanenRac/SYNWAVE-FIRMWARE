@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Logic of an input module (MPX, AES3 or analogue audio) on SIMULATED hardware (`core/input_node.hpp`): RTP packets of one millisecond in L24 with the state of the signal in a header extension, a unicast destination without which nothing is sent (off from factory), zeros and the reason when the signal is not usable, and pairing only within the minute after a button press. HTTPS, discovery and the drivers are not written. `docs/INPUT_MODULES.md`.
 - CI: the CodeQL actions are updated to their current revision.
 
 ## [0.0.2] - Node loader, fault log and module bus on simulated hardware

@@ -32,7 +32,7 @@ target_include_directories(test_node_cuts PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/c
 add_test(NAME node_cuts COMMAND test_node_cuts)
 
 # The bus of the module controllers: frames, address claim, states and the simulated nodes.
-foreach(name can_protocol address_claim can_nodes boot_loader can_update)
+foreach(name can_protocol address_claim can_nodes boot_loader can_update input_node)
   add_executable(test_${name} tests/test_${name}.cpp)
   target_include_directories(test_${name} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/core")
   add_test(NAME ${name} COMMAND test_${name})
