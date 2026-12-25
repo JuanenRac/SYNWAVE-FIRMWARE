@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- CI: the CodeQL actions are updated to their current revision.
+
 ## [0.0.2] - Node loader, fault log and module bus on simulated hardware
 
 - README (eight languages) and architecture page: what the repository does today and the current number of automated tests.
