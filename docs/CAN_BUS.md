@@ -44,4 +44,4 @@ The flash, the reset and the keys of the tests are **simulated**: no chip is wri
 
 ## Not there yet
 
-The list of publication keys signed by a root key (today the loader takes fixed public keys), the loader program of a chip and its watchdog, updates over Ethernet, calibration and the gate ramp, the sequence that looks for the idle current, the measurements of the 10 s around a fault, SocketCAN and the CAN driver of a chip. The limits of the simulated nodes are invented.
+The list of publication keys signed by a root key over the bus (only the input module reads it, `docs/INPUT_MODULES.md`; here the loader takes fixed public keys), the loader program of a chip and its watchdog, updates over Ethernet, calibration and the gate ramp, the sequence that looks for the idle current, the measurements of the 10 s around a fault, SocketCAN and the CAN driver of a chip. The limits of the simulated nodes are invented.

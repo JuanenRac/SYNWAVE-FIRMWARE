@@ -23,6 +23,14 @@ CHECK_IMAGE = (
     "const c=require('crypto'),f=require('fs');const [key,file]=process.argv.slice(1);const i=f.readFileSync(file);"
     "process.exit(c.verify(null,i.subarray(0,192),c.createPublicKey(f.readFileSync(key)),i.subarray(192,256))?0:1)"
 )
+PUBLIC_OF = (
+    "const c=require('crypto'),f=require('fs');"
+    "process.stdout.write(c.createPublicKey(f.readFileSync(process.argv[1])).export({type:'spki',format:'pem'}))"
+)
+CHECK_LIST = (
+    "const c=require('crypto'),f=require('fs');const [key,file]=process.argv.slice(1);const i=f.readFileSync(file);"
+    "process.exit(c.verify(null,i.subarray(0,-64),c.createPublicKey(f.readFileSync(key)),i.subarray(-64))?0:1)"
+)
 
 
 @unittest.skipUnless(shutil.which("node"), "Node.js is not installed")
@@ -57,6 +65,23 @@ class SignFirmwareTest(unittest.TestCase):
             self.assertEqual(image[32:64], hashlib.sha256(image[256:]).digest())
             subprocess.run(["node", "-e", CHECK_IMAGE, str(key), f"{program}.swfw"], check=True, capture_output=True)
             call[call.index("pa")] = "toaster"
+            self.assertNotEqual(subprocess.run(call, capture_output=True).returncode, 0)
+
+    def test_list_of_publication_keys(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root, one, public = (Path(folder) / name for name in ("root.pem", "one.pem", "one.pub.pem"))
+            for key in (root, one):
+                key.write_bytes(subprocess.run(["node", "-p", MAKE_KEY], capture_output=True, check=True).stdout)
+            public.write_bytes(subprocess.run(["node", "-e", PUBLIC_OF, str(one)], capture_output=True, check=True).stdout)
+            out = Path(folder) / "list.swpk"
+            call = ["node", str(ROOT / "tools" / "sign_firmware.mjs"), "--list", "--number", "7", "--key-2", str(public),
+                    "--root-key", str(root), str(out)]
+            subprocess.run(call, check=True, capture_output=True)
+            data = out.read_bytes()
+            self.assertEqual((len(data), data[:4], data[6], data[16]), (16 + 36 + 64, b"SWPK", 1, 2))
+            self.assertEqual(int.from_bytes(data[8:12], "little"), 7)
+            subprocess.run(["node", "-e", CHECK_LIST, str(root), str(out)], check=True, capture_output=True)
+            call[call.index("7")] = "0"
             self.assertNotEqual(subprocess.run(call, capture_output=True).returncode, 0)
 
     def test_wrong_name_is_refused(self):

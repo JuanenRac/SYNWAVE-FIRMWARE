@@ -6,6 +6,14 @@ All notable changes to this project are documented here.
 
 - Logic of an input module (MPX, AES3 or analogue audio) on SIMULATED hardware (`core/input_node.hpp`): RTP packets of one millisecond in L24 with the state of the signal in a header extension, a unicast destination without which nothing is sent (off from factory), zeros and the reason when the signal is not usable, and pairing only within the minute after a button press. HTTPS, discovery and the drivers are not written. `docs/INPUT_MODULES.md`.
 - CI: the CodeQL actions are updated to their current revision.
+- Requests of the simulated input module (`core/input_api.hpp`): identity, pairing, status, stream and input settings. Everything but the identity and the pairing needs the key of the pairing; a change is taken whole or not at all.
+- The input module keeps its settings in two checked copies across a loss of power, and of the pairing key only its SHA-256.
+- The input module applies a gain of -20 to +20 dB with a 50 ms fade, counts the clipped packets and takes the direct component of the multiplex away.
+- Signed update of the input module on a SIMULATED flash, off from factory: it waits for the stream to be off, and the new image is kept only when it is confirmed.
+- List of publication keys signed by a root key or its spare, with a number that only goes up (`core/publication_list.hpp`): the input module refuses a revoked key, and a list that would leave the running image without a key. The boot loader never checks against an empty key slot. No key is built in.
+- `tools/sign_firmware.mjs --list` writes that list.
+- Local page of the input module in eight languages (`core/input_page/`), with the access key hidden behind a button that shows it.
+- `tools/input_simulator.cpp`: the simulated module on a PC, with its page and requests on the local computer only (plain HTTP, Linux), a demo image to try the update and, on request, its RTP packets over UDP.
 
 ## [0.0.2] - Node loader, fault log and module bus on simulated hardware
 

@@ -32,7 +32,7 @@ target_include_directories(test_node_cuts PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/c
 add_test(NAME node_cuts COMMAND test_node_cuts)
 
 # The bus of the module controllers: frames, address claim, states and the simulated nodes.
-foreach(name can_protocol address_claim can_nodes boot_loader can_update input_node)
+foreach(name can_protocol address_claim can_nodes boot_loader can_update input_node input_api)
   add_executable(test_${name} tests/test_${name}.cpp)
   target_include_directories(test_${name} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/core")
   add_test(NAME ${name} COMMAND test_${name})
@@ -43,6 +43,13 @@ target_include_directories(node_simulator PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/c
 foreach(fault none fan_stop duplicate host_lost hw_trip update)
   add_test(NAME node_simulator_${fault} COMMAND node_simulator ${fault} 12000)
 endforeach()
+
+# The simulated input module: its requests, its page and its signed update.
+add_executable(input_simulator tools/input_simulator.cpp)
+target_include_directories(input_simulator PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/core")
+target_compile_definitions(input_simulator PRIVATE SYNWAVE_VERSION="${PROJECT_VERSION}"
+                           SYNWAVE_PAGE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/core/input_page")
+add_test(NAME input_simulator COMMAND input_simulator)
 
 # The simulated module controller: the same core the chip will carry, run on a PC.
 add_executable(module_simulator tools/module_simulator.cpp)

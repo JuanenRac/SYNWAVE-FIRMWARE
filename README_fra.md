@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Technologies | C++17 |
 | Cible | Microcontrôleurs des modules |
 | Licence | GPL-3.0-or-later |
-| Tests | 17 (`ctest`) |
+| Tests | 20 (`ctest`) |
 
 ## 📡 De quoi il s'agit
 
@@ -65,7 +65,7 @@ Chaque microcontrôleur est choisi selon les exigences de son emplacement. La pr
 
 Un cœur C++ testé sur ordinateur avec un état de protection qui mémorise les défauts et considère la télémétrie ancienne comme inconnue. Il comporte aussi la base des contrôleurs de module : réglages gardés en deux copies vérifiées, identité et état, et mises à jour signées désactivées par défaut, compilée pour la Waveshare ESP32-P4-ETH et jamais exécutée sur une carte.
 
-Sont essayés sur ordinateur un chargeur de nœuds avec mises à jour signées par le bus sur une mémoire flash simulée, un journal des défauts et un bus simulé avec des nœuds de ventilation, d'amplificateur et d'alimentation ; aucune broche ni aucun bus n'est piloté.
+Sont essayés sur ordinateur un chargeur de nœuds avec mises à jour signées par le bus sur une mémoire flash simulée, un journal des défauts et un bus simulé avec des nœuds de ventilation, d'amplificateur et d'alimentation ; aucune broche ni aucun bus n'est piloté. Un module d'entrée simulé envoie son signal en RTP, a une page locale en huit langues et accepte des mises à jour signées ; l'envoi et la mise à jour sont désactivés d'usine.
 
 ## 📊 État du projet
 

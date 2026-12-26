@@ -3,8 +3,8 @@
 //
 // SIMULATED: no converter, receiver or network is driven. What is here is the RTP packet with the state of the signal in
 // it, the destination the unit gives (nothing is sent without one, and nothing is on from factory), the rules of the
-// signal itself and the window a button press opens to pair. HTTPS and discovery are not written. The module has no part
-// in the RF. The contract is a proposal.
+// signal itself and the window a button press opens to pair. The requests of the contract are in input_api.hpp. TLS
+// and discovery on a network are not written. The module has no part in the RF. The contract is a proposal.
 
 #pragma once
 
@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 
+#include "input_signal.hpp"
 #include "node_config.hpp"
 
 namespace synwave::firmware {
@@ -81,6 +82,8 @@ public:
 
     Montage montage() const { return montage_; }
     const StreamSettings& stream() const { return stream_; }
+    const Calibration& calibration() const { return calibration_; }
+    void set_gain_db(int db) { gain_.set_db(db); }
     void set_calibration(const Calibration& calibration) { calibration_ = calibration; }
 
     bool set_stream(const StreamSettings& settings) {
@@ -116,12 +119,23 @@ public:
 
     // One packet of one millisecond; nothing when it is not to be sent. `samples` are 24 bit values; without a usable
     // signal (and without the test tone, made by the caller) zeros go, so that the receiver knows why there is silence.
+    // The gain is applied to them and, on the multiplex, the direct component is taken away.
     std::optional<std::vector<std::uint8_t>> packet(const std::vector<std::int32_t>& samples, const InputReading& reading,
                                                     std::uint32_t now_ms) {
-        const std::uint8_t state = flags(reading, now_ms);
+        std::uint8_t state = flags(reading, now_ms);
         if (!sending() || samples.size() != samples_per_packet(montage_)) return std::nullopt;
+        const bool silent = !usable_ && !stream_.test_tone;
+        std::vector<std::int32_t> values = silent ? std::vector<std::int32_t>(samples.size(), 0) : samples;
+        bool clipped = false;
+        for (std::int32_t& value : values) value = clip_24(value, clipped);
+        if (!silent) {
+            if (montage_ == Montage::Mpx && !stream_.test_tone) dc_.apply(values, clipped);
+            gain_.apply(values, clipped);
+        }
+        if (clipped) state |= kSignalClipping;
+        if ((state & kSignalClipping) != 0) ++clipped_packets_;
         std::vector<std::uint8_t> out;
-        out.reserve(12 + 12 + samples.size() * 3);
+        out.reserve(12 + 12 + values.size() * 3);
         const auto put = [&out](std::uint32_t value, int bytes) {
             for (int shift = (bytes - 1) * 8; shift >= 0; shift -= 8) out.push_back(static_cast<std::uint8_t>(value >> shift));
         };
@@ -131,34 +145,32 @@ public:
         put(timestamp_, 4);
         put(ssrc_, 4);
         timestamp_ += timestamp_step(montage_);
-        const bool silent = !usable_ && !stream_.test_tone;
         std::int32_t peak = 0;
-        for (const std::int32_t sample : samples) {
-            const std::int32_t value = silent ? 0 : sample > 0x7FFFFF ? 0x7FFFFF : sample < -0x800000 ? -0x800000 : sample;
+        for (const std::int32_t value : values) {
             const std::int32_t size = value < 0 ? -(value + 1) : value;
             if (size > peak) peak = size;
         }
+        peak_ = static_cast<std::uint16_t>(peak >> 7);
         // One byte header extension (RFC 8285): element 1 of 4 bytes, padded to two words.
         put(0xBEDE, 2);
         put(2, 2);
         put(0x13, 1);
         put(state, 1);
         put(static_cast<std::uint32_t>(montage_), 1);
-        put(static_cast<std::uint32_t>(peak >> 7), 2);
+        put(peak_, 2);
         put(0, 3);
-        for (const std::int32_t sample : samples) {
-            const std::int32_t value = silent ? 0 : sample > 0x7FFFFF ? 0x7FFFFF : sample < -0x800000 ? -0x800000 : sample;
-            put(static_cast<std::uint32_t>(value) & 0xFFFFFFu, 3);
-        }
+        for (const std::int32_t value : values) put(static_cast<std::uint32_t>(value) & 0xFFFFFFu, 3);
         ++packets_;
         return out;
     }
+    std::uint16_t peak() const { return peak_; }  // of the last packet, 0 to 65535
+    std::uint64_t clipped_packets() const { return clipped_packets_; }
     std::uint64_t packets() const { return packets_; }
 
     // The button: a press opens 60 s in which one pairing is taken; held 10 s it erases the pairing.
     void button(std::uint32_t held_ms, std::uint32_t now_ms) {
         if (held_ms >= kPairEraseHoldMs) {
-            key_.clear();
+            digest_.clear();
             window_.reset();
         } else {
             window_ = now_ms;
@@ -167,16 +179,20 @@ public:
     // `new_key` is a 256 bit random key as 64 hexadecimal digits, made by the platform. True once per window.
     bool pair(const std::string& new_key, std::uint32_t now_ms) {
         if (!window_ || now_ms - *window_ >= kPairWindowMs || new_key.size() != 64 || !only_of(new_key, "")) return false;
-        key_ = new_key;
+        digest_ = sha256_hex(new_key);
         window_.reset();
         return true;
     }
-    bool paired() const { return !key_.empty(); }
-    // Every request but the identity needs the key of the pairing. The whole key is always compared.
+    bool paired() const { return !digest_.empty(); }
+    // Only the SHA-256 of the key is kept: this is what a platform saves and gives back after a start.
+    const std::string& pairing_digest() const { return digest_; }
+    void restore_pairing(const std::string& digest) { digest_ = digest.size() == 64 ? digest : std::string(); }
+    // Every request but the identity needs the key of the pairing. The whole digest is always compared.
     bool authorised(const std::string& key) const {
-        if (key_.empty() || key.size() != key_.size()) return false;
+        if (digest_.empty() || key.size() != 64) return false;
+        const std::string given = sha256_hex(key);
         unsigned different = 0;
-        for (std::size_t i = 0; i < key.size(); ++i) different |= static_cast<unsigned>(key[i] ^ key_[i]);
+        for (std::size_t i = 0; i < given.size(); ++i) different |= static_cast<unsigned>(given[i] ^ digest_[i]);
         return different == 0;
     }
 
@@ -192,7 +208,11 @@ private:
     bool lost_ = false;
     std::optional<std::uint32_t> good_since_;
     std::optional<std::uint32_t> window_;
-    std::string key_;
+    std::string digest_;
+    GainRamp gain_;
+    DcRemover dc_;
+    std::uint16_t peak_ = 0;
+    std::uint64_t clipped_packets_ = 0;
 };
 
 }  // namespace synwave::firmware

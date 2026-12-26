@@ -40,6 +40,15 @@ public:
 struct PublicKeys {
     std::uint8_t key[kImageKeys][32] = {};
     unsigned count = 0;  // the key number of a header is 1 to count
+
+    // An empty slot (all zeros) is no key: nothing is ever checked against it.
+    bool has(unsigned number) const {
+        if (number < 1 || number > count || number > kImageKeys) return false;
+        for (const std::uint8_t byte : key[number - 1]) {
+            if (byte != 0) return true;
+        }
+        return false;
+    }
 };
 
 struct ImageHeader {
@@ -116,7 +125,7 @@ public:
         if (!flash_.read(zone, 0, data, sizeof(data))) return ImageCheck::kRead;
         if (!parse_header(data, header)) return ImageCheck::kNoImage;
         if (header.length == 0 || header.length > flash_.capacity() - kImageHeaderBytes) return ImageCheck::kSize;
-        if (header.key_number == 0 || header.key_number > keys_.count || header.key_number > kImageKeys ||
+        if (!keys_.has(header.key_number) ||
             !ed25519::verify(data + kImageSignedBytes, data, kImageSignedBytes, keys_.key[header.key_number - 1])) {
             return ImageCheck::kSignature;
         }
@@ -134,6 +143,10 @@ public:
         for (unsigned i = 0; i < 32; ++i) std::snprintf(digest + 2 * i, 3, "%02x", header.digest[i]);
         return hash.hex() == digest ? ImageCheck::kOk : ImageCheck::kSignature;
     }
+
+    // The keys that images are checked against from now on.
+    void set_keys(const PublicKeys& keys) { keys_ = keys; }
+    const PublicKeys& keys() const { return keys_; }
 
     // Marks the other zone to be tried at the next reset.
     bool activate() {
