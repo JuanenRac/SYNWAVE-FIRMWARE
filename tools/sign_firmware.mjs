@@ -9,9 +9,13 @@
 //   node tools/sign_firmware.mjs --can --family pa|psu|fan|input --version X.Y.Z --counter N
 //        --boards MIN-MAX [--key-number 1] --key FILE PROGRAM     writes PROGRAM.swfw
 //
+//   node tools/sign_firmware.mjs --list --number N [--key-1 PUBLIC.pem] [--key-2 PUBLIC.pem] --root-key FILE OUT
+//
+// The third form writes the list of publication keys of core/publication_list.hpp, signed with a root key.
+//
 // The second form packs an image for the loader of a node: a header of 256 bytes (core/boot_loader.hpp) and the program.
 
-import { createHash, createPrivateKey, sign } from "node:crypto";
+import { createHash, createPrivateKey, createPublicKey, sign } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
 
@@ -53,6 +57,38 @@ function packCan(rest) {
   console.log(`${program}.swfw written`);
 }
 
+// The list of publication keys that a node reads before an image (core/publication_list.hpp), signed by a root key.
+function packList(rest) {
+  const usage = "usage: sign_firmware.mjs --list --number N [--key-1 PUBLIC.pem] [--key-2 PUBLIC.pem] --root-key FILE OUT";
+  const out = rest.pop();
+  const options = new Map();
+  while (rest.length >= 2) options.set(rest.shift(), rest.shift());
+  const number = Number(options.get("--number"));
+  const keys = [1, 2].filter((slot) => options.has(`--key-${slot}`));
+  if (rest.length !== 0 || out === undefined || !options.has("--root-key") || keys.length === 0) fail(usage);
+  if (!Number.isInteger(number) || number < 1 || number > 0xffffffff) fail(usage);
+  const body = Buffer.alloc(16 + keys.length * 36);
+  body.write("SWPK", 0, "ascii");
+  body.writeUInt16LE(1, 4);
+  body.writeUInt8(keys.length, 6);
+  body.writeUInt32LE(number, 8);
+  keys.forEach((slot, index) => {
+    const at = 16 + index * 36;
+    body.writeUInt8(slot, at);
+    // The last 32 bytes of the DER form of an Ed25519 public key are the key itself.
+    const key = createPublicKey(readFileSync(options.get(`--key-${slot}`)));
+    if (key.asymmetricKeyType !== "ed25519") fail("the publication keys are Ed25519 keys");
+    key.export({ type: "spki", format: "der" }).subarray(-32).copy(body, at + 4);
+  });
+  const signature = sign(null, body, createPrivateKey(readFileSync(options.get("--root-key"))));
+  writeFileSync(out, Buffer.concat([body, signature]));
+  console.log(`${out} written`);
+}
+
+if (args[0] === "--list") {
+  packList(args.slice(1));
+  process.exit(0);
+}
 if (args[0] === "--can") {
   packCan(args.slice(1));
   process.exit(0);

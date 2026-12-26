@@ -45,7 +45,7 @@ GPL-3.0-or-later - see LICENSE
 | Tecnología | C++17 |
 | Destino | Microcontroladores de los módulos |
 | Licencia | GPL-3.0-or-later |
-| Pruebas | 17 (`ctest`) |
+| Pruebas | 20 (`ctest`) |
 
 ## 📡 Qué es
 
@@ -65,7 +65,7 @@ Cada microcontrolador se elige por los requisitos de su sitio. La primera placa 
 
 Un núcleo C++ probado en el ordenador con un estado de protección que retiene los fallos y trata la telemetría antigua como desconocida. Tiene además la base de los controladores de módulo: ajustes guardados en dos copias verificadas, identidad y estado, y actualizaciones firmadas apagadas por defecto, compilada para la Waveshare ESP32-P4-ETH y sin ejecutar en una placa.
 
-Se prueban en el ordenador un cargador de nodos con actualizaciones firmadas por el bus sobre una memoria flash simulada, un registro de fallos y un bus simulado con nodos de ventiladores, amplificador y alimentación; no se maneja ningún pin ni bus.
+Se prueban en el ordenador un cargador de nodos con actualizaciones firmadas por el bus sobre una memoria flash simulada, un registro de fallos y un bus simulado con nodos de ventiladores, amplificador y alimentación; no se maneja ningún pin ni bus. Un módulo de entrada simulado envía su señal por RTP, tiene una página local en ocho idiomas y admite actualizaciones firmadas, con el envío y la actualización apagados de fábrica.
 
 ## 📊 Estado del proyecto
 
