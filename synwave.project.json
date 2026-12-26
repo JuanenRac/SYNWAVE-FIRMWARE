@@ -12,7 +12,7 @@
     "Simulation"
   ],
   "deployment_target": "Module microcontrollers",
-  "maturity": "scaffolding",
+  "maturity": "functional",
   "evidence": "simulator",
   "hardware_bound": true,
   "family": "Firmware",
