@@ -26,7 +26,7 @@ GPL-3.0-or-later - see LICENSE
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-D90429.svg" alt="GPL-3.0-or-later">
   <img src="https://img.shields.io/badge/Language-C%2B%2B17-5E656E.svg" alt="Language: C++17">
-  <img src="https://img.shields.io/badge/Version-0.0.2-D90429.svg" alt="Version: 0.0.2">
+  <img src="https://img.shields.io/badge/Version-0.0.3-D90429.svg" alt="Version: 0.0.3">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-0B0B0D.svg" alt="Maturity: scaffolding">
 </p>
 
@@ -40,12 +40,12 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Versión | `0.0.2` |
+| Versión | `0.0.3` |
 | Madurez | Fase inicial |
 | Tecnología | C++17 |
 | Destino | Microcontroladores de los módulos |
 | Licencia | GPL-3.0-or-later |
-| Pruebas | 20 (`ctest`) |
+| Pruebas | 17 (`ctest`) |
 
 ## 📡 Qué es
 
@@ -65,7 +65,7 @@ Cada microcontrolador se elige por los requisitos de su sitio. La primera placa 
 
 Un núcleo C++ probado en el ordenador con un estado de protección que retiene los fallos y trata la telemetría antigua como desconocida. Tiene además la base de los controladores de módulo: ajustes guardados en dos copias verificadas, identidad y estado, y actualizaciones firmadas apagadas por defecto, compilada para la Waveshare ESP32-P4-ETH y sin ejecutar en una placa.
 
-Se prueban en el ordenador un cargador de nodos con actualizaciones firmadas por el bus sobre una memoria flash simulada, un registro de fallos y un bus simulado con nodos de ventiladores, amplificador y alimentación; no se maneja ningún pin ni bus. Un módulo de entrada simulado envía su señal por RTP, tiene una página local en ocho idiomas y admite actualizaciones firmadas, con el envío y la actualización apagados de fábrica.
+Se prueban en el ordenador un cargador de nodos con actualizaciones firmadas por el bus sobre una memoria flash simulada, un registro de fallos y un bus simulado con nodos de ventiladores, amplificador y alimentación; no se maneja ningún pin ni bus.
 
 ## 📊 Estado del proyecto
 

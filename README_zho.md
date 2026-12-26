@@ -26,7 +26,7 @@ GPL-3.0-or-later - see LICENSE
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-D90429.svg" alt="GPL-3.0-or-later">
   <img src="https://img.shields.io/badge/Language-C%2B%2B17-5E656E.svg" alt="Language: C++17">
-  <img src="https://img.shields.io/badge/Version-0.0.2-D90429.svg" alt="Version: 0.0.2">
+  <img src="https://img.shields.io/badge/Version-0.0.3-D90429.svg" alt="Version: 0.0.3">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-0B0B0D.svg" alt="Maturity: scaffolding">
 </p>
 
@@ -40,12 +40,12 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| 版本 | `0.0.2` |
+| 版本 | `0.0.3` |
 | 成熟度 | 初期阶段 |
 | 技术栈 | C++17 |
 | 目标环境 | 模块微控制器 |
 | 许可证 | GPL-3.0-or-later |
-| 测试 | 20 (`ctest`) |
+| 测试 | 17 (`ctest`) |
 
 ## 📡 项目简介
 
@@ -65,7 +65,7 @@ SYNWAVE 是一个数字 FM（87-108 MHz）与 DAB（174-230 MHz）发射机/激�
 
 一个在主机上测试过的 C++ 内核，其保护状态会锁存故障，并将过期遥测视为未知。另有模块控制器的基础功能：以两份校验副本保存的设置、身份与状态、默认关闭的签名更新；为 Waveshare ESP32-P4-ETH 编译，尚未在开发板上运行。
 
-在主机上试验了节点加载器（经总线对仿真闪存做签名更新）、故障记录，以及带风扇、放大器和电源节点的仿真总线；不驱动任何引脚或总线。模拟输入模块通过 RTP 发送信号，带有八种语言的本地页面，并接受签名更新；发送和更新出厂时均为关闭。
+在主机上试验了节点加载器（经总线对仿真闪存做签名更新）、故障记录，以及带风扇、放大器和电源节点的仿真总线；不驱动任何引脚或总线。
 
 ## 📊 项目状态
 

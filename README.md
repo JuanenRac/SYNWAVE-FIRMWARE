@@ -26,7 +26,7 @@ GPL-3.0-or-later - see LICENSE
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-D90429.svg" alt="GPL-3.0-or-later">
   <img src="https://img.shields.io/badge/Language-C%2B%2B17-5E656E.svg" alt="Language: C++17">
-  <img src="https://img.shields.io/badge/Version-0.0.2-D90429.svg" alt="Version: 0.0.2">
+  <img src="https://img.shields.io/badge/Version-0.0.3-D90429.svg" alt="Version: 0.0.3">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-0B0B0D.svg" alt="Maturity: scaffolding">
 </p>
 
@@ -40,12 +40,12 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Version | `0.0.2` |
+| Version | `0.0.3` |
 | Maturity | Scaffolding |
 | Stack | C++17 |
 | Target | Module microcontrollers |
 | License | GPL-3.0-or-later |
-| Tests | 20 (`ctest`) |
+| Tests | 17 (`ctest`) |
 
 ## 📡 What it is
 
@@ -65,7 +65,7 @@ Each microcontroller is chosen by the requirements of its place. The first board
 
 A host-tested C++ core with a protection state that latches faults and treats old telemetry as unknown. It also has the basics of the module controllers: settings kept in two checked copies, identity and status, and signed updates that are off by default, built for the Waveshare ESP32-P4-ETH and not run on a board.
 
-A node loader with signed updates over the bus on a simulated flash, a fault log and a simulated bus with fan, amplifier and supply nodes are tried on a host; no pin or bus is driven. A simulated input module sends its signal as RTP, has a local page in eight languages and takes signed updates, with sending and updating off from factory.
+A node loader with signed updates over the bus on a simulated flash, a fault log and a simulated bus with fan, amplifier and supply nodes are tried on a host; no pin or bus is driven.
 
 ## 📊 Project status
 

@@ -26,7 +26,7 @@ GPL-3.0-or-later - see LICENSE
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-D90429.svg" alt="GPL-3.0-or-later">
   <img src="https://img.shields.io/badge/Language-C%2B%2B17-5E656E.svg" alt="Language: C++17">
-  <img src="https://img.shields.io/badge/Version-0.0.2-D90429.svg" alt="Version: 0.0.2">
+  <img src="https://img.shields.io/badge/Version-0.0.3-D90429.svg" alt="Version: 0.0.3">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-0B0B0D.svg" alt="Maturity: scaffolding">
 </p>
 
@@ -40,12 +40,12 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Versão | `0.0.2` |
+| Versão | `0.0.3` |
 | Maturidade | Fase inicial |
 | Tecnologia | C++17 |
 | Destino | Microcontroladores dos módulos |
 | Licença | GPL-3.0-or-later |
-| Testes | 20 (`ctest`) |
+| Testes | 17 (`ctest`) |
 
 ## 📡 O que é
 
@@ -65,7 +65,7 @@ Cada microcontrolador é escolhido pelos requisitos do seu lugar. A primeira pla
 
 Um núcleo C++ testado no computador com um estado de proteção que retém falhas e trata a telemetria antiga como desconhecida. Tem ainda a base dos controladores de módulo: definições guardadas em duas cópias verificadas, identidade e estado, e atualizações assinadas desligadas por omissão, compilada para a Waveshare ESP32-P4-ETH e nunca executada numa placa.
 
-São experimentados num computador um carregador de nós com atualizações assinadas pelo barramento sobre uma memória flash simulada, um registo de falhas e um barramento simulado com nós de ventoinhas, amplificador e alimentação; nenhum pino nem barramento é acionado. Um módulo de entrada simulado envia o sinal por RTP, tem uma página local em oito idiomas e aceita atualizações assinadas, com o envio e a atualização desligados de fábrica.
+São experimentados num computador um carregador de nós com atualizações assinadas pelo barramento sobre uma memória flash simulada, um registo de falhas e um barramento simulado com nós de ventoinhas, amplificador e alimentação; nenhum pino nem barramento é acionado.
 
 ## 📊 Estado do projeto
 

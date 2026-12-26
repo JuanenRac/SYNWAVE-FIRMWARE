@@ -26,7 +26,7 @@ GPL-3.0-or-later - see LICENSE
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-D90429.svg" alt="GPL-3.0-or-later">
   <img src="https://img.shields.io/badge/Language-C%2B%2B17-5E656E.svg" alt="Language: C++17">
-  <img src="https://img.shields.io/badge/Version-0.0.2-D90429.svg" alt="Version: 0.0.2">
+  <img src="https://img.shields.io/badge/Version-0.0.3-D90429.svg" alt="Version: 0.0.3">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-0B0B0D.svg" alt="Maturity: scaffolding">
 </p>
 
@@ -40,12 +40,12 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| バージョン | `0.0.2` |
+| バージョン | `0.0.3` |
 | 成熟度 | 初期段階 |
 | 技術構成 | C++17 |
 | 対象 | モジュールのマイコン |
 | ライセンス | GPL-3.0-or-later |
-| テスト | 20 (`ctest`) |
+| テスト | 17 (`ctest`) |
 
 ## 📡 これは何か
 
@@ -65,7 +65,7 @@ SYNWAVE は、外部増幅器向けの小信号 RF 出力を持つデジタル F
 
 故障を保持し、古いテレメトリを不明とみなす保護状態を持つ、PC 上でテスト済みの C++ コアです。モジュールコントローラーの基本部分もあります。検査付きの二重化した設定、識別情報と状態、既定で無効の署名付き更新で、Waveshare ESP32-P4-ETH 向けにビルドしますが、基板では実行していません。
 
-模擬フラッシュ上でバス経由の署名付き更新を行うノードローダー、故障ログ、ファン・増幅器・電源の各ノードを持つ模擬バスをホスト上で試しています。ピンもバスも駆動しません。シミュレーションの入力モジュールは信号を RTP で送り、8 言語のローカルページを持ち、署名付きの更新を受け付けます。送信と更新は工場出荷時はオフです。
+模擬フラッシュ上でバス経由の署名付き更新を行うノードローダー、故障ログ、ファン・増幅器・電源の各ノードを持つ模擬バスをホスト上で試しています。ピンもバスも駆動しません。
 
 ## 📊 プロジェクトの状況
 
