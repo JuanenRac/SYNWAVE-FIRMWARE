@@ -27,7 +27,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-D90429.svg" alt="GPL-3.0-or-later">
   <img src="https://img.shields.io/badge/Language-C%2B%2B17-5E656E.svg" alt="Language: C++17">
   <img src="https://img.shields.io/badge/Version-0.0.3-D90429.svg" alt="Version: 0.0.3">
-  <img src="https://img.shields.io/badge/Maturity-scaffolding-0B0B0D.svg" alt="Maturity: scaffolding">
+  <img src="https://img.shields.io/badge/Maturity-functional-0B0B0D.svg" alt="Maturity: functional">
 </p>
 
 ---
@@ -41,7 +41,7 @@ GPL-3.0-or-later - see LICENSE
 | | |
 |---|---|
 | Versão | `0.0.3` |
-| Maturidade | Fase inicial |
+| Maturidade | Funcional |
 | Tecnologia | C++17 |
 | Destino | Microcontroladores dos módulos |
 | Licença | GPL-3.0-or-later |

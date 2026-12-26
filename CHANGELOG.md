@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- Project manifest: maturity `functional`, shown by the README files and the banner. Tried with automated tests and simulation, not on real hardware.
+
 ## [0.0.3] - Input module node on simulated hardware
 
 - Logic of an input module (MPX, AES3 or analogue audio) on SIMULATED hardware (`core/input_node.hpp`): RTP packets of one millisecond in L24 with the state of the signal in a header extension, a unicast destination without which nothing is sent (off from factory), zeros and the reason when the signal is not usable, and pairing only within the minute after a button press. HTTPS, discovery and the drivers are not written. `docs/INPUT_MODULES.md`.
