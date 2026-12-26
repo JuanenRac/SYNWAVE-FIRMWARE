@@ -26,7 +26,7 @@ GPL-3.0-or-later - see LICENSE
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-D90429.svg" alt="GPL-3.0-or-later">
   <img src="https://img.shields.io/badge/Language-C%2B%2B17-5E656E.svg" alt="Language: C++17">
-  <img src="https://img.shields.io/badge/Version-0.0.2-D90429.svg" alt="Version: 0.0.2">
+  <img src="https://img.shields.io/badge/Version-0.0.3-D90429.svg" alt="Version: 0.0.3">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-0B0B0D.svg" alt="Maturity: scaffolding">
 </p>
 
@@ -40,12 +40,12 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Versione | `0.0.2` |
+| Versione | `0.0.3` |
 | Maturità | Fase iniziale |
 | Tecnologie | C++17 |
 | Destinazione | Microcontrollori dei moduli |
 | Licenza | GPL-3.0-or-later |
-| Test | 20 (`ctest`) |
+| Test | 17 (`ctest`) |
 
 ## 📡 Che cos'è
 
@@ -65,7 +65,7 @@ Ogni microcontrollore è scelto in base ai requisiti della sua posizione. La pri
 
 Un nucleo C++ testato sul computer con uno stato di protezione che memorizza i guasti e considera sconosciuta la telemetria vecchia. Ha inoltre la base dei controllori di modulo: impostazioni in due copie verificate, identità e stato, e aggiornamenti firmati disattivati per impostazione predefinita, compilata per la Waveshare ESP32-P4-ETH e mai eseguita su una scheda.
 
-Sono provati su computer un caricatore dei nodi con aggiornamenti firmati tramite il bus su una flash simulata, un registro dei guasti e un bus simulato con nodi di ventole, amplificatore e alimentatore; non si pilota alcun pin né bus. Un modulo di ingresso simulato invia il segnale via RTP, ha una pagina locale in otto lingue e accetta aggiornamenti firmati; invio e aggiornamento sono disattivati di fabbrica.
+Sono provati su computer un caricatore dei nodi con aggiornamenti firmati tramite il bus su una flash simulata, un registro dei guasti e un bus simulato con nodi di ventole, amplificatore e alimentatore; non si pilota alcun pin né bus.
 
 ## 📊 Stato del progetto
 

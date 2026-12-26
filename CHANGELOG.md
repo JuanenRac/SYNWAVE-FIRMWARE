@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.0.3] - Input module node on simulated hardware
+
 - Logic of an input module (MPX, AES3 or analogue audio) on SIMULATED hardware (`core/input_node.hpp`): RTP packets of one millisecond in L24 with the state of the signal in a header extension, a unicast destination without which nothing is sent (off from factory), zeros and the reason when the signal is not usable, and pairing only within the minute after a button press. HTTPS, discovery and the drivers are not written. `docs/INPUT_MODULES.md`.
 - CI: the CodeQL actions are updated to their current revision.
 - Requests of the simulated input module (`core/input_api.hpp`): identity, pairing, status, stream and input settings. Everything but the identity and the pairing needs the key of the pairing; a change is taken whole or not at all.

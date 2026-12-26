@@ -26,7 +26,7 @@ GPL-3.0-or-later - see LICENSE
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-D90429.svg" alt="GPL-3.0-or-later">
   <img src="https://img.shields.io/badge/Language-C%2B%2B17-5E656E.svg" alt="Language: C++17">
-  <img src="https://img.shields.io/badge/Version-0.0.2-D90429.svg" alt="Version: 0.0.2">
+  <img src="https://img.shields.io/badge/Version-0.0.3-D90429.svg" alt="Version: 0.0.3">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-0B0B0D.svg" alt="Maturity: scaffolding">
 </p>
 
@@ -40,12 +40,12 @@ GPL-3.0-or-later - see LICENSE
 
 | | |
 |---|---|
-| Version | `0.0.2` |
+| Version | `0.0.3` |
 | Reifegrad | Frühe Phase |
 | Technik | C++17 |
 | Ziel | Mikrocontroller der Module |
 | Lizenz | GPL-3.0-or-later |
-| Tests | 20 (`ctest`) |
+| Tests | 17 (`ctest`) |
 
 ## 📡 Worum es geht
 
@@ -65,7 +65,7 @@ Jeder Mikrocontroller wird nach den Anforderungen seines Einbauorts gewählt. Da
 
 Ein auf dem Rechner getesteter C++-Kern mit einem Schutzzustand, der Fehler festhält und alte Telemetrie als unbekannt wertet. Dazu kommen die Grundlagen der Modul-Controller: Einstellungen in zwei geprüften Kopien, Identität und Status sowie signierte, standardmäßig abgeschaltete Updates, gebaut für das Waveshare ESP32-P4-ETH und nicht auf einem Board ausgeführt.
 
-Auf einem Rechner erprobt sind ein Knoten-Lader mit signierten Updates über den Bus auf simuliertem Flash, ein Fehlerprotokoll und ein simulierter Bus mit Lüfter-, Verstärker- und Netzteilknoten; weder Pins noch ein Bus werden angesteuert. Ein simuliertes Eingangsmodul sendet sein Signal per RTP, hat eine lokale Seite in acht Sprachen und nimmt signierte Updates an; Senden und Aktualisieren sind ab Werk ausgeschaltet.
+Auf einem Rechner erprobt sind ein Knoten-Lader mit signierten Updates über den Bus auf simuliertem Flash, ein Fehlerprotokoll und ein simulierter Bus mit Lüfter-, Verstärker- und Netzteilknoten; weder Pins noch ein Bus werden angesteuert.
 
 ## 📊 Projektstatus
 

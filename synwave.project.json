@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "ecosystem": "SYNWAVE",
   "name": "SYNWAVE-FIRMWARE",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "role": "Firmware of the module controllers",
   "stack": "C++17",
   "technologies": [
@@ -17,7 +17,7 @@
   "hardware_bound": true,
   "family": "Firmware",
   "parent": "SYNWAVE-CORE",
-  "native_version": "0.0.2",
+  "native_version": "0.0.3",
   "build": "cmake -S . -B build && cmake --build build && ctest --test-dir build",
   "notes": "Host-tested protection state that latches faults and treats old telemetry as unknown, settings, identity and signed updates (off by default), built for ESP32-P4-ETH and not run on a board. Nothing has run on SYNWAVE hardware."
 }
